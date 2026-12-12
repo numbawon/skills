@@ -89,7 +89,9 @@ if [ -f README.md ]; then
 fi
 git ls-files | grep -E '\.(sh|py)$' | while read -r f; do
   [ -f "$f" ] || continue
-  head -12 "$f" | grep -qE '^(#|"""|//|/\*)' && head -12 "$f" | grep -vE '^#!|^# *(-\*-|shellcheck|vim|pylint|noqa)' | grep -qE '^(#|""")[ ]*[A-Za-z]' || echo "$f"
+  # A header is a prose comment, or a docstring, in the first lines.
+  head -14 "$f" | grep -vE '^#!|^# *(-\*-|shellcheck|vim|pylint|noqa|SPDX)|^from __future__|^$' \
+    | grep -qE '^(#|//)[ ]*[A-Za-z]|^[ ]*[rR]?"""' || echo "$f"
 done | head -15 | while read -r l; do note "script lacks a header comment: $l"; found=1; done
 for d in $(git ls-files | awk -F/ 'NF>1{print $1}' | sort -u); do
   n=$(git ls-files "$d" | wc -l)
