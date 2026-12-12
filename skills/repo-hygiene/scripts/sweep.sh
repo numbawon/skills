@@ -109,7 +109,8 @@ found=0
 while IFS= read -r l; do note "untracked, not ignored: $l"; found=1; done < <(git ls-files --others --exclude-standard | head -30)
 while IFS= read -r l; do note "extra branch: $l"; found=1; done < <(git for-each-ref --format='%(refname:short)' refs/heads | grep -vE "^(main|master|Master|${br:-x})$" | head -10)
 st=$(git stash list | wc -l); [ "$st" -gt 0 ] && { note "$st stash entr(ies)"; found=1; }
-if command -v docker >/dev/null 2>&1; then
+# Containers are only this repo's business when the repo defines some.
+if command -v docker >/dev/null 2>&1 && [ -n "$(find . -maxdepth 1 \( -name 'docker-compose*.y*ml' -o -name 'docker-stack*.y*ml' -o -name 'compose*.y*ml' \) -print -quit)" ]; then
   d=$(docker ps -a --filter status=exited --format '{{.Names}}' 2>/dev/null | grep -Ev '^[a-z0-9-]+_[a-z0-9-]+\.[0-9]+\.[a-z0-9]{25}$' | head -10)
   [ -n "$d" ] && { echo "$d" | while read -r l; do note "exited container (trial?): $l"; done; found=1; }
 fi
