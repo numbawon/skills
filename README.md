@@ -14,7 +14,7 @@ git clone <this repo> ~/skills
 ```
 
 - **Claude Code:** links each skill into `~/.claude/skills`. `git pull` updates it.
-- **Hermes:** links into `$HERMES_SKILLS_DIR` (default `~/.hermes/skills/devops`). Point it at your Hermes data folder's `skills/<category>` if that lives elsewhere.
+- **Hermes:** copies into `$HERMES_SKILLS_DIR` (default `~/.hermes/skills/devops`), because the agent runs in a container that cannot follow a link out of its data folder. Point it at your Hermes data folder's `skills/<category>`, and re-run `scripts/install.sh hermes` after every `git pull`. It only replaces a folder that holds the same skill, and reports `same` when nothing changed.
 - **Claude.ai and Desktop:** these take uploads. Run `scripts/build-zips.sh`, then upload `dist/<skill>.zip`.
 
 ## Layout
