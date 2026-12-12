@@ -80,6 +80,21 @@ if [ -f README.md ]; then
     [ -e "${p%%#*}" ] || echo "README links to missing path: $p"
   done | while read -r l; do note "$l"; found=1; done
 fi
+if [ -f README.md ]; then
+  rl=$(wc -l < README.md)
+  [ "$rl" -lt 40 ] && { note "README.md is only $rl lines: thin for a project (see the documentation standard)"; found=1; }
+  for h in install usage config licen troubleshoot; do
+    grep -qiE "^#+ .*$h" README.md || { note "README.md has no heading mentioning '$h'"; found=1; }
+  done
+fi
+git ls-files | grep -E '\.(sh|py)$' | while read -r f; do
+  [ -f "$f" ] || continue
+  head -12 "$f" | grep -qE '^(#|"""|//|/\*)' && head -12 "$f" | grep -vE '^#!|^# *(-\*-|shellcheck|vim|pylint|noqa)' | grep -qE '^(#|""")[ ]*[A-Za-z]' || echo "$f"
+done | head -15 | while read -r l; do note "script lacks a header comment: $l"; found=1; done
+for d in $(git ls-files | awk -F/ 'NF>1{print $1}' | sort -u); do
+  n=$(git ls-files "$d" | wc -l)
+  [ "$n" -ge 4 ] && ! git ls-files --error-unmatch "$d/README.md" >/dev/null 2>&1 && ! git ls-files "$d" | grep -qiE '(^|/)README(\.md)?$' && note "directory has $n files and no README: $d/"
+done
 big=$(git ls-files -z | xargs -0 -r du -k 2>/dev/null | awk '$1>2048{print $1"K "$2}' | head -10)
 [ -n "$big" ] && { echo "$big" | while read -r l; do note "large tracked file: $l"; done; found=1; }
 git ls-files | grep -E '\.(bak|orig|rej|swp|tmp|log)$|~$|(^|/)(\.DS_Store|Thumbs\.db|__pycache__|node_modules)(/|$)' | while read -r l; do note "litter tracked: $l"; done
